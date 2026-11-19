@@ -63,6 +63,7 @@ function initQuoteForm() {
       lines.push(`Other information: ${visit}`);
     }
 
+    trackGoogleAdsConversion(CONVERSION_LABEL_WHATSAPP);
     window.open(`https://wa.me/919676065353?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
   });
 }
@@ -239,6 +240,19 @@ function initMobileMenu() {
 }
 
 /* ==========================================================================
+   Google Ads Conversion Tracking
+   ========================================================================== */
+const GOOGLE_ADS_ID = 'AW-18582178462';
+// Conversion labels from Google Ads (Goals → Conversions → Tag setup)
+const CONVERSION_LABEL_CALL = 'dlW8CIS4w7sdEJ6V1pxF';
+const CONVERSION_LABEL_WHATSAPP = 'yFxcCNCgu7sdEJ6V1pxF';
+
+function trackGoogleAdsConversion(label) {
+  if (typeof window.gtag !== 'function') return;
+  window.gtag('event', 'conversion', { send_to: GOOGLE_ADS_ID + '/' + label });
+}
+
+/* ==========================================================================
    4. Lightweight Event / Conversion Tracking
    ========================================================================== */
 function initTracking() {
@@ -250,6 +264,18 @@ function initTracking() {
         window.dataLayer.push({ event: 'yamoto_interaction', action: action });
       }
     });
+  });
+
+  // Google Ads conversions: every Call (tel:) and WhatsApp (wa.me) click
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+    if (href.startsWith('tel:')) {
+      trackGoogleAdsConversion(CONVERSION_LABEL_CALL);
+    } else if (href.indexOf('wa.me/') !== -1) {
+      trackGoogleAdsConversion(CONVERSION_LABEL_WHATSAPP);
+    }
   });
 }
 
